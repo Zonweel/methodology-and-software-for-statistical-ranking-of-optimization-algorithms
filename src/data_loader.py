@@ -17,17 +17,16 @@ class _NotFound(Exception):
 
 
 def load_from_url(base_url, names=None, pattern=DEFAULT_PATTERN, timeout=30.0):
-    """Скачать файлы алгоритмов и вернуть длинную таблицу для анализа."""
     base_url = _to_raw(base_url)
     if not base_url.endswith("/"):
         base_url += "/"
 
-    # Явный список имён: качаем ровно их.
+    
     if names is not None:
         parts = [_to_long(name, _read_frame(base_url, name, timeout)) for name in names]
         return pd.concat(parts, ignore_index=True)
 
-    # Автоопределение: algo_1, algo_2, ... пока файл не 404.
+   
     parts = []
     for i in range(1, MAX_ALGORITHMS + 1):
         filename = pattern.format(i=i)
@@ -45,7 +44,6 @@ def load_from_url(base_url, names=None, pattern=DEFAULT_PATTERN, timeout=30.0):
 
 
 def _to_long(algorithm, frame):
-    """Матрица «запуски × задачи» -> строки algorithm, task, run_id, metric_value."""
     table = frame.reset_index(drop=True).rename_axis(COL_RUN).reset_index()
     table[COL_RUN] = table[COL_RUN] + 1
     long = table.melt(id_vars=COL_RUN, var_name=COL_TASK, value_name=COL_METRIC)
@@ -54,7 +52,6 @@ def _to_long(algorithm, frame):
 
 
 def _to_raw(url):
-    """Ссылку на папку GitHub вида /tree/main/data перевести в raw-ссылку."""
     parsed = urlparse(url)
     if parsed.netloc.lower() not in GITHUB_HOSTS:
         return url
@@ -69,7 +66,6 @@ def _to_raw(url):
 
 
 def _read_frame(base_url, name, timeout):
-    """Скачать один CSV. Отсутствие файла — _NotFound."""
     filename = name if name.endswith(".csv") else f"{name}.csv"
     url = urljoin(base_url, filename)
     try:
